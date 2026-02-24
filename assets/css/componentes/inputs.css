@@ -11,7 +11,7 @@
 .input-container {
     font-weight: var(--fonte-peso-input);
     position: relative;
-    margin-bottom: 1rem;
+    margin-bottom: 1.0rem;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;

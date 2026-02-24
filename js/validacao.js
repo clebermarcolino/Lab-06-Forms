@@ -29,6 +29,17 @@ const mensagensDeErro = {
         valueMissing: 'O campo de email não pode estar vazio.',
         typeMismatch: 'O email digitado não é válido.'
     },
+
+    telefone: {
+        valueMissing: 'O campo de telefone não pode estar vazio.',
+        customError: 'O telefone digitado não é válido.'
+    },
+
+    instagram: {
+        valueMissing: 'O campo de Instagram não pode estar vazio.',
+        customError: 'O usuário do Instagram não está no formato correto.'
+    },
+
     senha: {
         valueMissing: 'O campo de senha não pode estar vazio.',
         patternMismatch: 'A senha deve conter entre 6 a 12 caracteres, deve conter pelo menos uma letra maiúscula, um número e não deve conter símbolos.'
@@ -60,7 +71,9 @@ const mensagensDeErro = {
 const validadores = {
     dataNascimento:input => validaDataNascimento(input),
     cpf:input => validaCPF(input),
-    cep:input => recuperarCEP(input)
+    cep:input => recuperarCEP(input),
+    telefone:input => validaTelefone(input),
+    instagram:input => validaInstagram(input)
 }
 
 function mostraMensagemDeErro(tipoDeInput, input) {
@@ -155,7 +168,8 @@ function checaDigitoVerificador(cpf, multiplicador) {
 }
 
 function confirmaDigito(soma) {
-    return 11 - (soma % 11)
+    const resto = soma % 11
+    return resto < 2 ? 0 : 11 - resto
 }
 
 function recuperarCEP(input) {
@@ -194,4 +208,53 @@ function preencheCamposComCEP(data) {
     logradouro.value = data.logradouro
     cidade.value = data.localidade
     estado.value = data.uf
+}
+
+function validaTelefone(input) {
+    const valor = input.value.trim()
+    
+    if (!valor) {
+        input.setCustomValidity('')
+        return
+    }
+
+    const numero = valor.replace(/\D/g, '')
+
+    let mensagem = ''
+
+    if (numero.length !== 11) {
+        mensagem = 'O número de celular deve ter 11 dígitos'
+    }
+
+    else if (numero.charAt(2) !== '9') {
+        mensagem = 'O número de celular deve começar com 9 após o DDD.'
+    }
+
+    else {
+        const ddd = numero.substring(0, 2)
+        const dddValido = /^(1[1-9]|2[1-9]|3[1-9]|4[1-9]|5[1-9]|6[1-9]|7[1-9]|8[1-9]|9[1-9])$/.test(ddd)
+        
+        if (!dddValido) {
+            mensagem = 'DDD inválido. Use um DDD brasileiro válido (11 a 99).'
+        }
+    }
+
+    const caracteresPermitidos = /^[0-9\s()-]+$/
+
+    if (!caracteresPermitidos.test(valor)) {
+        mensagem = 'Use apenas números, espaços, parênteses ou traços.'
+    }
+
+    input.setCustomValidity(mensagem)
+}
+
+function validaInstagram(input) {
+    const valor = input.value.trim()
+    let mensagem = ''
+
+    if (valor && !/^@[a-zA-Z0-9._]{1,30}$/.test(valor)) {
+        mensagem = 'Usuário inválido.'
+    }
+
+    input.setCustomValidity(mensagem)
 }

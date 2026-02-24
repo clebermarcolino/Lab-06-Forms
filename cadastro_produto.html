@@ -31,23 +31,114 @@
             <h1 class="cartao__titulo">Cadastrar um produto</h1>
             <form action="./cadastro_produto_concluido.html" class="flex flex--coluna">
                 <div class="input-container">
-                    <input name="nome" id="nome" class="input" type="text" placeholder="Nome">
+                    <input name="nome" id="nome" class="input" type="text" placeholder="Nome" required>
                     <label class="input-label" for="nome">Nome</label>
                     <span class="input-mensagem-erro">Este campo não está válido</span>
                 </div>
+
+                <div class="input-container cadastro__quantidade_estoque-container">
+                    <input name="quantidade_estoque" id="quantidade_estoque" class="input" type="number" min="0" step="1" placeholder="Quantidade em estoque" required>
+                    <label class="input-label" for="quantidade_estoque">Quantidade em estoque</label>
+                    <span class="input-mensagem-erro">Este campo não está válido</span>
+                </div>
+
                 <div class="input-container cadastro__preco-container">
                     <input name="preco" id="preco" class="input" type="text" placeholder="Preço">
                     <label class="input-label" for="preco">Preço</label>
                     <span class="input-mensagem-erro">Este campo não está válido</span>
                 </div>
+
                 <div class="input-container cadastro__descricao-container">
                     <input class="input" name="descricao" id="descricao" placeholder="Descrição">
                     <label class="input-label" for="descricao">Descrição</label>
                     <span class="input-mensagem-erro">Este campo não está válido</span>
                 </div>
+
                 <button class="botao">Cadastrar produto</button>
             </form>
         </section>
     </main>
+    
+    <script src="./lib/simple-mask-money.umd.js"></script>
+
+    <script>
+        const optionsR$ = {
+            afterFormat(e) { console.log('afterFormat', e); },
+            allowNegative: false,
+            beforeFormat(e) { console.log('beforeFormat', e); },
+            negativeSignAfter: false,
+            prefix: 'R$',
+            suffix: '',
+            fixed: true,
+            fractionDigits: 2,
+            decimalSeparator: ',',
+            thousandsSeparator: '.',
+            cursor: 'end'
+        }
+
+    SimpleMaskMoney.setMask('#preco', optionsR$)
+    </script>
+
+    <script>
+        function validaNome() {
+            const inputNome = document.getElementById('nome')
+
+            inputNome.addEventListener('input', function(e) {
+            const valor = e.target.value.trim()
+
+            if (valor.length === 0) {
+                e.target.setCustomValidity('Coloque o nome do produto.')
+            } else {
+                e.target.setCustomValidity('')
+            }
+        })
+
+            inputNome.addEventListener('invalid', function(e) {
+            if (e.target.validity.valueMissing) {
+                e.target.setCustomValidity('Coloque o nome do produto.')
+            }
+        })
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        validaNome()
+    })
+    </script>
+    <script>
+    function validaQuantidade() {
+        const input = document.getElementById('quantidade_estoque')
+
+        input.addEventListener('input', function() {
+        const valor = this.value.trim()
+
+        if (valor === '') {
+            this.setCustomValidity('Coloque a quantidade em estoque')
+        }
+        else {
+            this.setCustomValidity('')
+        }
+
+        this.reportValidity()
+    })
+
+        input.addEventListener('invalid', function(e) {
+            if (this.validity.valueMissing) {
+                this.setCustomValidity('Coloque a quantidade em estoque')
+            } 
+
+            this.reportValidity()
+        })
+
+        input.addEventListener('input', function() {
+            if (this.checkValidity()) {
+                this.setCustomValidity('')
+            }
+        })
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        validaQuantidade()
+    })
+</script>
 </body>
 </html>
